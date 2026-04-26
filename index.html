@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Профориентационный тест | Выбор профессии | Кузбасс</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f0fc 0%, #d9e4f5 100%);
+            min-height: 100vh;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* главный контейнер */
+        .app-container {
+            max-width: 820px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.3);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* шапка */
+        .header {
+            background: #1e3a5f;
+            color: white;
+            padding: 1.6rem 2rem;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            letter-spacing: -0.3px;
+            margin-bottom: 0.25rem;
+        }
+        .header p {
+            opacity: 0.85;
+            font-size: 1rem;
+        }
+
+        /* контент */
+        .content {
+            padding: 2rem 2rem 1.8rem;
+        }
+
+        /* карточка вопроса/результата */
+        .question-card, .result-card {
+            transition: 0.2s;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #0a2b44;
+            margin-bottom: 1.8rem;
+            border-left: 5px solid #2c7da0;
+            padding-left: 1rem;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .option-item {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 1.2rem;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+        .option-item:hover {
+            background: #eef4ff;
+            border-color: #2c7da0;
+            transform: translateX(4px);
+        }
+        .option-item.selected {
+            background: #d4e6f1;
+            border-color: #1e5a7d;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .option-letter {
+            font-weight: 800;
+            font-size: 1.3rem;
+            background: #cbdde9;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+            margin-right: 1rem;
+            color: #1e3a5f;
+        }
+        .option-text {
+            font-size: 1rem;
+            line-height: 1.4;
+            color: #1f3b4c;
+        }
+
+        /* навигация */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        button {
+            background: #2c7da0;
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.8rem 1.4rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        button:hover {
+            background: #1f5e7e;
+            transform: scale(0.98);
+        }
+        button:active {
+            transform: scale(0.96);
+        }
+        .btn-secondary {
+            background: #5f7f9c;
+        }
+        .btn-secondary:hover {
+            background: #446688;
+        }
+
+        /* прогресс бар */
+        .progress-area {
+            margin-bottom: 1.8rem;
+        }
+        .progress-bar-bg {
+            background: #e2e8f0;
+            border-radius: 40px;
+            height: 8px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: #2c7da0;
+            width: 0%;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .progress-text {
+            font-size: 0.8rem;
+            color: #2c5a74;
+            margin-top: 0.4rem;
+            text-align: right;
+        }
+
+        /* результаты */
+        .result-card h3 {
+            font-size: 1.8rem;
+            color: #0f3b5c;
+            margin-bottom: 0.5rem;
+        }
+        .professions-list {
+            background: #eef2fa;
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .profession-badge {
+            display: inline-block;
+            background: #2c7da0;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 3rem;
+            margin: 0.4rem 0.6rem 0.4rem 0;
+            font-weight: 500;
+            font-size: 1.2rem;
+        }
+        .edu-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1.8rem 0 1rem;
+        }
+        .edu-link {
+            background: white;
+            border: 1px solid #2c7da0;
+            color: #1e5a7d;
+            padding: 0.7rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .edu-link:hover {
+            background: #2c7da0;
+            color: white;
+            transform: translateY(-2px);
+        }
+        .place-list {
+            background: #ffffffdb;
+            border-radius: 1.2rem;
+            padding: 0.8rem 1.2rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            border-left: 4px solid #2c7da0;
+        }
+        .restart-btn {
+            background: #417e55;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        /* обратная связь */
+        .feedback-section {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 2px dashed #bfd7ea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .vk-button {
+            background: #4680c2;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            text-decoration: none;
+            color: white;
+            border-radius: 2rem;
+            font-weight: 500;
+        }
+        .vk-button:hover {
+            background: #366aa1;
+        }
+        .feedback-text {
+            color: #2c5270;
+            font-size: 0.85rem;
+        }
+
+        footer {
+            background: #e9edf2;
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 1rem;
+            color: #4d6275;
+        }
+        @media (max-width: 550px) {
+            .content {
+                padding: 1.5rem;
+            }
+            .question-text {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <div class="header">
+        <h1>🎯 Профориентация Кузбасс</h1>
+        <p>13 вопросов → узнай свою будущую профессию</p>
+    </div>
+    <div class="content" id="dynamicContent">
+        <!-- сюда будет рендериться динамика через js -->
+        <div style="text-align:center; padding:2rem">Загрузка теста...</div>
+    </div>
+    <footer>
+        🌟 Тест помогает выбрать профессию, актуально для Кемеровской области
+    </footer>
+</div>
+
+<script>
+    // ---------------------------------------------------------------
+    // 1. СПИСОК ВОПРОСОВ (13 штук)
+    // ---------------------------------------------------------------
+    const QUESTIONS = [
+        { text: "Как вам больше нравится работать с информацией?", options: ["Анализировать данные, таблицы, графики", "Искать творческие решения, генерировать идеи", "Общаться и убеждать людей", "Работать руками, создавать предметы"] },
+        { text: "В какой атмосфере вы чувствуете себя комфортнее всего?", options: ["Спокойный кабинет, четкий режим", "Живое общение, командировки", "Мастерская, лаборатория, производство", "Свободный график, удалёнка, проекты"] },
+        { text: "Что вас привлекает в работе больше всего?", options: ["Стабильность и предсказуемость", "Карьерный рост и влияние", "Творчество и самовыражение", "Помощь другим людям"] },
+        { text: "Какие школьные предметы вам давались легче?", options: ["Математика, физика, информатика", "Литература, история, обществознание", "Химия, биология, география", "Труд, черчение, физкультура"] },
+        { text: "Выберите тип задач, который вам по душе:", options: ["Расчеты, алгоритмы, точность", "Переговоры, презентации, лидерство", "Уход за растениями/животными, экология", "Дизайн, монтаж, конструирование"] },
+        { text: "Как вы относитесь к рутинной работе?", options: ["Люблю порядок и повторяемость", "Терплю, но быстро устаю", "Ненавижу, нужна новизна", "Могу делать, если вижу результат"] },
+        { text: "Вам интересно разбираться в технике и механизмах?", options: ["Да, это моё!", "Скорее нет, мне ближе гуманитарное", "Интересуюсь выборочно", "Только на бытовом уровне"] },
+        { text: "Что для вас важнее в коллективе?", options: ["Чёткая иерархия и задачи", "Дружеская атмосфера и поддержка", "Возможность учиться у опытных", "Автономность и свобода действий"] },
+        { text: "Готовы ли вы к длительному обучению (высшее образование)?", options: ["Да, планирую вуз", "Среднее профессиональное (колледж/техникум)", "Курсы и самообразование", "Пока не определился"] },
+        { text: "Вам нравится работать с людьми (клиентами, пациентами)?", options: ["Да, заряжаюсь энергией", "Только в малой группе коллег", "Предпочитаю работать один", "Зависит от настроения"] },
+        { text: "Какая сфера вам кажется наиболее перспективной?", options: ["IT и цифровые технологии", "Промышленность, инженерия", "Медицина и здоровье", "Образование и культура"] },
+        { text: "Любите ли вы путешествовать или работать в разъездах?", options: ["Да, это мечта", "Иногда, но не постоянно", "Нет, ценю домашний уют", "Если работа интересная - согласен"] },
+        { text: "Готовы ли брать на себя ответственность за сложные решения?", options: ["Да, меня это мотивирует", "Скорее да, но с поддержкой", "Предпочитаю исполнительскую роль", "Только в знакомой области"] }
+    ];
+
+    // ---------------------------------------------------------------
+    // 2. БАЗА ПРОФЕССИЙ И ИХ "ВЕКТОРЫ" (примитивная весовка)
+    //    Для каждого вопроса варианты от А до D (индексы 0..3) дают очки профессиям.
+    //    Профессии: "Инженер/IT-специалист", "Менеджер/Маркетолог", "Медик/Эколог", "Творческая/Дизайнер"
+    //    + иногда будем добавлять вторую профессию, если близкие баллы.
+    // ---------------------------------------------------------------
+    // Набор профессий
+    const PROFESSIONS = [
+        { name: "Инженер-технолог / IT-специалист", key: "engineer", regionInstitutions: ["КузГТУ (Кузбасский государственный технический университет)", "КемГУ (Институт цифры)", "Кемеровский техникум информационных технологий"] },
+        { name: "Менеджер / Предприниматель", key: "manager", regionInstitutions: ["КемГУ (Экономика и управление)", "СибГИУ (филиал в Кемерово)", "Кузбасский колледж бизнеса"] },
+        { name: "Медицинский работник / Эколог", key: "medic", regionInstitutions: ["КемГМУ (Кемеровский медуниверситет)", "Кузбасский медицинский колледж", "КемГУ (биология, экология)"] },
+        { name: "Творческая профессия / Дизайнер", key: "creative", regionInstitutions: ["КемГИК (институт культуры)", "Кузбасский колледж искусств", "Кемеровский техникум дизайна"] }
+    ];
+
+    // Функция скоринга: для каждого вопроса и выбранного ответа (0-3) добавляем вес к профессиям.
+    // Расставим логику: ответы влияют на разные профили. (примитивный эвристический метод)
+    function calculateResult(answers) {
+        // answers - массив из 13 индексов выбранных вариантов (0..3)
+        let scores = [0,0,0,0]; // engineer, manager, medic, creative
+        for (let i = 0; i < answers.length; i++) {
+            const ans = answers[i];
+            // Кастомное распределение по вопросам для достоверности (имитация)
+            if (i === 0) { // анализ данных vs творчество vs общение vs работа руками
+                if (ans === 0) scores[0] += 3; // engineer
+                else if (ans === 1) scores[3] += 2; // creative
+                else if (ans === 2) scores[1] += 3; // manager
+                else if (ans === 3) scores[0] += 1; // engineer (руками)
+            }
+            else if (i === 1) { // атмосфера: кабинет, общение, мастерская, свобода
+                if (ans === 0) scores[0] += 2;
+                else if (ans === 1) scores[1] += 3;
+                else if (ans === 2) scores[0] += 2;
+                else if (ans === 3) scores[3] += 2;
+            }
+            else if (i === 2) { // что привлекает: стабильность, рост, творчество, помощь
+                if (ans === 0) scores[0] += 2;
+                else if (ans === 1) scores[1] += 3;
+                else if (ans === 2) scores[3] += 3;
+                else if (ans === 3) scores[2] += 3;
+            }
+            else if (i === 3) { // школьные предметы 
+                if (ans === 0) scores[0] += 3;
+                else if (ans === 1) scores[1] += 2;
+                else if (ans === 2) scores[2] += 3;
+                else if (ans === 3) scores[0] += 1;
+            }
+            else if (i === 4) { // расчёты/переговоры / экология / дизайн
+                if (ans === 0) scores[0] += 2;
+                else if (ans === 1) scores[1] += 2;
+                else if (ans === 2) scores[2] += 2;
+                else if (ans === 3) scores[3] += 3;
+            }
+            else if (i === 5) { // рутина
+                if (ans === 0) scores[0] += 1;
+                else if (ans === 1) scores[1] += 1;
+                else if (ans === 2) scores[3] += 2;
+                else if (ans === 3) scores[0] += 1;
+            }
+            else if (i === 6) { // техника
+                if (ans === 0) scores[0] += 3;
+                else if (ans === 1) scores[3] += 1;
+                else if (ans === 2) scores[0] += 1;
+                else scores[2] += 1;
+            }
+            else if (i === 7) { // иерархия/дружба/обучение/автономия
+                if (ans === 0) scores[1] += 2;
+                else if (ans === 1) scores[2] += 2;
+                else if (ans === 2) scores[0] += 1;
+                else if (ans === 3) scores[3] += 2;
+            }
+            else if (i === 8) { // длительное обучение
+                if (ans === 0) { scores[0] += 1; scores[1] += 1; }
+                else if (ans === 1) scores[0] += 1;
+                else if (ans === 3) scores[3] += 1;
+            }
+            else if (i === 9) { // работа с людьми
+                if (ans === 0) { scores[1] += 2; scores[2] += 2; }
+                else if (ans === 2) scores[0] += 1;
+                else if (ans === 1) scores[2] += 1;
+            }
+            else if (i === 10) { // перспективная сфера
+                if (ans === 0) scores[0] += 3;
+                else if (ans === 1) scores[0] += 2;
+                else if (ans === 2) scores[2] += 3;
+                else if (ans === 3) scores[1] += 2;
+            }
+            else if (i === 11) { // путешествия
+                if (ans === 0) scores[1] += 2;
+                else if (ans === 1) scores[1] += 1;
+                else if (ans === 3) scores[3] += 1;
+            }
+            else if (i === 12) { // ответственность
+                if (ans === 0) scores[1] += 2;
+                else if (ans === 1) scores[0] += 1;
+                else if (ans === 2) scores[0] += 0;
+                else scores[1] += 1;
+            }
+        }
+        // небольшая рандомизация не нужна, просто сортируем.
+        let indexed = scores.map((score, idx) => ({ idx, score }));
+        indexed.sort((a,b) => b.score - a.score);
+        let top = indexed[0];
+        let second = indexed[1];
+        let resultProfs = [PROFESSIONS[top.idx]];
+        // если второй балл составляет >= 70% от первого и не равен нулю, добавим вторую профессию
+        if (second.score > 0 && (second.score / (top.score + 0.001)) >= 0.65 && top.idx !== second.idx) {
+            resultProfs.push(PROFESSIONS[second.idx]);
+        }
+        return resultProfs;
+    }
+
+    // ---------------------------------------------------------------
+    // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // ---------------------------------------------------------------
+    let currentQuestionIndex = 0;
+    let userAnswers = new Array(13).fill(null); // -1 значит не отвечен
+
+    // DOM элементы динамические
+    let dynamicContainer = document.getElementById('dynamicContent');
+
+    // рендер текущего вопроса или результата
+    function render() {
+        const allAnswered = userAnswers.every(a => a !== null);
+        if (allAnswered && currentQuestionIndex === 13) {
+            renderResults();
+        } else if (currentQuestionIndex < 13) {
+            renderQuestion();
+        } else if (currentQuestionIndex >= 13 && !allAnswered) {
+            // подстраховка
+            currentQuestionIndex = 12;
+            renderQuestion();
+        } else {
+            renderResults();
+        }
+    }
+
+    function renderQuestion() {
+        const qData = QUESTIONS[currentQuestionIndex];
+        const selectedVal = userAnswers[currentQuestionIndex];
+        let optionsHtml = '';
+        qData.options.forEach((opt, idx) => {
+            const isSelected = (selectedVal === idx);
+            const letter = String.fromCharCode(65+idx); // A,B,C,D
+            optionsHtml += `
+                <div class="option-item ${isSelected ? 'selected' : ''}" data-opt-index="${idx}">
+                    <div class="option-letter">${letter}</div>
+                    <div class="option-text">${escapeHtml(opt)}</div>
+                </div>
+            `;
+        });
+
+        const progressPercent = ((currentQuestionIndex) / 13) * 100;
+        const progressFillWidth = Math.min(100, ((currentQuestionIndex + (selectedVal !== null ? 1 : 0)) / 13) * 100);
+        const html = `
+            <div class="question-card">
+                <div class="progress-area">
+                    <div class="progress-bar-bg"><div class="progress-fill" style="width: ${progressFillWidth}%;"></div></div>
+                    <div class="progress-text">Вопрос ${currentQuestionIndex+1} из 13</div>
+                </div>
+                <div class="question-text">${escapeHtml(qData.text)}</div>
+                <div class="options-list" id="optionsList">
+                    ${optionsHtml}
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn-secondary" id="prevBtn" ${currentQuestionIndex === 0 ? 'disabled style="opacity:0.5"' : ''}>◀ Назад</button>
+                    <button id="nextBtn">${currentQuestionIndex === 12 ? 'Завершить ▶' : 'Далее ▶'}</button>
+                </div>
+            </div>
+        `;
+        dynamicContainer.innerHTML = html;
+
+        // добавить обработчики на варианты
+        const optDivs = document.querySelectorAll('.option-item');
+        optDivs.forEach(div => {
+            div.addEventListener('click', (e) => {
+                const idx = parseInt(div.dataset.optIndex);
+                userAnswers[currentQuestionIndex] = idx;
+                renderQuestion(); // перерисовка с выделением
+            });
+        });
+
+        document.getElementById('prevBtn')?.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                render();
+            }
+        });
+        document.getElementById('nextBtn')?.addEventListener('click', () => {
+            if (userAnswers[currentQuestionIndex] === null) {
+                alert('Пожалуйста, выберите один из вариантов ответа');
+                return;
+            }
+            if (currentQuestionIndex < 12) {
+                currentQuestionIndex++;
+                render();
+            } else if (currentQuestionIndex === 12) {
+                // проверка, что все ответы заполнены
+                if (userAnswers.every(a => a !== null)) {
+                    currentQuestionIndex = 13; // переходим к результатам
+                    render();
+                } else {
+                    alert('Остались пропуски, пройдите все вопросы');
+                }
+            }
+        });
+    }
+
+    function renderResults() {
+        const finalProfessions = calculateResult(userAnswers);
+        // формируем кнопки "куда поступить"
+        let profBlocksHtml = '';
+        finalProfessions.forEach(prof => {
+            const placesHtml = prof.regionInstitutions.map(inst => `<li style="margin-left:1rem;">🏛️ ${inst}</li>`).join('');
+            profBlocksHtml += `
+                <div class="profession-badge" style="margin-bottom:0.8rem;display:inline-block;">🔹 ${escapeHtml(prof.name)}</div>
+                <div class="edu-buttons" data-prof="${prof.key}">
+                    <div class="edu-link show-places" data-profname='${escapeHtml(prof.name)}'>🎓 Куда поступить (${prof.name})</div>
+                </div>
+                <div class="place-list hidden-places" id="places-${prof.key.replace(/\s/g,'')}" style="display:none; margin-bottom:1.5rem;">
+                    <strong>📍 Учебные заведения Кемеровской области:</strong>
+                    <ul>${placesHtml}</ul>
+                </div>
+            `;
+        });
+
+        const resultsHtml = `
+            <div class="result-card">
+                <h3>✨ Ваш результат ✨</h3>
+                <p>На основе 13 ответов вам подходит:</p>
+                <div class="professions-list">
+                    ${profBlocksHtml}
+                </div>
+                <div style="font-size:0.9rem; background:#eef2fa; border-radius:1rem; padding:0.8rem; margin-top:0.5rem;">
+                    💡 Нажмите на кнопку "Куда поступить", чтобы увидеть колледжи и вузы Кемеровской области.
+                </div>
+                <button class="restart-btn" id="restartTestBtn">🔄 Пройти тест заново</button>
+                <div class="feedback-section">
+                    <span class="feedback-text">📩 Есть вопросы разработчику?</span>
+                    <a href="https://vk.com/qwezzeex" target="_blank" class="vk-button" rel="noopener noreferrer">
+                        💬 Написать в ВК ( @qwezzeex )
+                    </a>
+                </div>
+            </div>
+        `;
+        dynamicContainer.innerHTML = resultsHtml;
+        // Добавляем обработчики для показа учебных заведений
+        document.querySelectorAll('.show-places').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const profName = btn.dataset.profname;
+                // ищем актуальный div с местами, который связан с профессией
+                let targetDiv = null;
+                for (let prof of finalProfessions) {
+                    if (prof.name === profName) {
+                        const keyClean = prof.key.replace(/\s/g,'');
+                        targetDiv = document.getElementById(`places-${keyClean}`);
+                        break;
+                    }
+                }
+                if (targetDiv) {
+                    if (targetDiv.style.display === 'none' || !targetDiv.style.display) {
+                        targetDiv.style.display = 'block';
+                        btn.textContent = `📚 Скрыть учебные заведения (${profName})`;
+                    } else {
+                        targetDiv.style.display = 'none';
+                        btn.textContent = `🎓 Куда поступить (${profName})`;
+                    }
+                }
+            });
+        });
+        document.getElementById('restartTestBtn')?.addEventListener('click', () => {
+            resetTest();
+            render();
+        });
+    }
+
+    function resetTest() {
+        currentQuestionIndex = 0;
+        userAnswers = new Array(13).fill(null);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // инициализация
+    resetTest();
+    render();
+</script>
+</body>
+</html>
