@@ -21,7 +21,6 @@
             align-items: center;
         }
 
-        /* главный контейнер */
         .app-container {
             max-width: 820px;
             width: 100%;
@@ -34,7 +33,6 @@
             transition: all 0.2s;
         }
 
-        /* шапка */
         .header {
             background: #1e3a5f;
             color: white;
@@ -51,14 +49,8 @@
             font-size: 1rem;
         }
 
-        /* контент */
         .content {
             padding: 2rem 2rem 1.8rem;
-        }
-
-        /* карточка вопроса/результата */
-        .question-card, .result-card {
-            transition: 0.2s;
         }
 
         .question-text {
@@ -117,7 +109,6 @@
             color: #1f3b4c;
         }
 
-        /* навигация */
         .nav-buttons {
             display: flex;
             justify-content: space-between;
@@ -150,7 +141,6 @@
             background: #446688;
         }
 
-        /* прогресс бар */
         .progress-area {
             margin-bottom: 1.8rem;
         }
@@ -174,7 +164,6 @@
             text-align: right;
         }
 
-        /* результаты */
         .result-card h3 {
             font-size: 1.8rem;
             color: #0f3b5c;
@@ -200,7 +189,7 @@
             display: flex;
             flex-wrap: wrap;
             gap: 1rem;
-            margin: 1.8rem 0 1rem;
+            margin: 0.5rem 0 0.8rem;
         }
         .edu-link {
             background: white;
@@ -214,6 +203,7 @@
             display: inline-flex;
             align-items: center;
             gap: 0.4rem;
+            font-size: 0.9rem;
         }
         .edu-link:hover {
             background: #2c7da0;
@@ -224,7 +214,8 @@
             background: #ffffffdb;
             border-radius: 1.2rem;
             padding: 0.8rem 1.2rem;
-            margin-top: 1rem;
+            margin-top: 0.2rem;
+            margin-bottom: 1.2rem;
             font-size: 0.9rem;
             border-left: 4px solid #2c7da0;
         }
@@ -234,7 +225,6 @@
             width: 100%;
         }
 
-        /* обратная связь */
         .feedback-section {
             margin-top: 2rem;
             padding-top: 1rem;
@@ -271,6 +261,59 @@
             padding: 1rem;
             color: #4d6275;
         }
+
+        /* Модальное окно для деталей профессии */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(3px);
+        }
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 2rem;
+            padding: 1.8rem;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.2s ease;
+        }
+        .modal-content h4 {
+            font-size: 1.6rem;
+            color: #1e3a5f;
+            margin-bottom: 0.5rem;
+        }
+        .modal-content .prof-detail {
+            margin: 1rem 0;
+            background: #f0f4fa;
+            padding: 0.8rem 1rem;
+            border-radius: 1.2rem;
+        }
+        .modal-content p {
+            margin: 0.6rem 0;
+        }
+        .close-modal {
+            background: #2c7da0;
+            margin-top: 1rem;
+            width: 100%;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
         @media (max-width: 550px) {
             .content {
                 padding: 1.5rem;
@@ -288,7 +331,6 @@
         <p>13 вопросов → узнай свою будущую профессию</p>
     </div>
     <div class="content" id="dynamicContent">
-        <!-- сюда будет рендериться динамика через js -->
         <div style="text-align:center; padding:2rem">Загрузка теста...</div>
     </div>
     <footer>
@@ -296,10 +338,18 @@
     </footer>
 </div>
 
+<!-- Модальное окно деталей профессии (КузГТУ, предметы, баллы) -->
+<div id="profModal" class="modal">
+    <div class="modal-content">
+        <h4 id="modalProfName"></h4>
+        <div id="modalDetails" class="prof-detail"></div>
+        <button class="close-modal" id="closeModalBtn">Закрыть</button>
+    </div>
+</div>
+
 <script>
     // ---------------------------------------------------------------
-    // 1. СПИСОК ВОПРОСОВ (13 штук)
-    // ---------------------------------------------------------------
+    // 1. ВОПРОСЫ (13)
     const QUESTIONS = [
         { text: "Как вам больше нравится работать с информацией?", options: ["Анализировать данные, таблицы, графики", "Искать творческие решения, генерировать идеи", "Общаться и убеждать людей", "Работать руками, создавать предметы"] },
         { text: "В какой атмосфере вы чувствуете себя комфортнее всего?", options: ["Спокойный кабинет, четкий режим", "Живое общение, командировки", "Мастерская, лаборатория, производство", "Свободный график, удалёнка, проекты"] },
@@ -317,126 +367,176 @@
     ];
 
     // ---------------------------------------------------------------
-    // 2. БАЗА ПРОФЕССИЙ И ИХ "ВЕКТОРЫ" (примитивная весовка)
-    //    Для каждого вопроса варианты от А до D (индексы 0..3) дают очки профессиям.
-    //    Профессии: "Инженер/IT-специалист", "Менеджер/Маркетолог", "Медик/Эколог", "Творческая/Дизайнер"
-    //    + иногда будем добавлять вторую профессию, если близкие баллы.
-    // ---------------------------------------------------------------
-    // Набор профессий
+    // 2. БАЗА ПРОФЕССИЙ + расширенная информация для КузГТУ (предметы, баллы, ссылка)
     const PROFESSIONS = [
-        { name: "Инженер-технолог / IT-специалист", key: "engineer", regionInstitutions: ["КузГТУ (Кузбасский государственный технический университет)", "КемГУ (Институт цифры)", "Кемеровский техникум информационных технологий"] },
-        { name: "Менеджер / Предприниматель", key: "manager", regionInstitutions: ["КемГУ (Экономика и управление)", "СибГИУ (филиал в Кемерово)", "Кузбасский колледж бизнеса"] },
-        { name: "Медицинский работник / Эколог", key: "medic", regionInstitutions: ["КемГМУ (Кемеровский медуниверситет)", "Кузбасский медицинский колледж", "КемГУ (биология, экология)"] },
-        { name: "Творческая профессия / Дизайнер", key: "creative", regionInstitutions: ["КемГИК (институт культуры)", "Кузбасский колледж искусств", "Кемеровский техникум дизайна"] }
+        { 
+            name: "Инженер-технолог / IT-специалист", 
+            key: "engineer",
+            regionInstitutions: ["КузГТУ (Кузбасский государственный технический университет)", "КемГУ (Институт цифры)", "Кемеровский техникум информационных технологий"],
+            kuzgtuDetails: {
+                specialties: "«Программная инженерия», «Информатика и вычислительная техника», «Прикладная математика и информатика»",
+                exams: "Математика (профиль), Русский язык, Физика или Информатика (по выбору)",
+                minScore: "от 150 баллов суммарно (проходной ~ 180-220 в зависимости от направления)",
+                url: "https://kuzstu.ru/abiturientam/bakalavriat-i-specialitet/"
+            }
+        },
+        { 
+            name: "Менеджер / Предприниматель", 
+            key: "manager",
+            regionInstitutions: ["КемГУ (Экономика и управление)", "СибГИУ (филиал в Кемерово)", "Кузбасский колледж бизнеса"],
+            kuzgtuDetails: {
+                specialties: "«Менеджмент», «Экономика», «Бизнес-информатика», «Управление качеством»",
+                exams: "Математика (профиль), Русский язык, Обществознание",
+                minScore: "от 160 баллов суммарно (проходной ~ 190-230)",
+                url: "https://kuzstu.ru/abiturientam/bakalavriat-i-specialitet/"
+            }
+        },
+        { 
+            name: "Медицинский работник / Эколог", 
+            key: "medic",
+            regionInstitutions: ["КемГМУ (Кемеровский медуниверситет)", "Кузбасский медицинский колледж", "КемГУ (биология, экология)"],
+            kuzgtuDetails: {
+                specialties: "«Техносферная безопасность», «Экология и природопользование», «Биотехнология»",
+                exams: "Русский язык, Математика/Химия (профиль), Биология или География",
+                minScore: "от 155 баллов суммарно (проходной ~ 170-210)",
+                url: "https://kuzstu.ru/abiturientam/bakalavriat-i-specialitet/"
+            }
+        },
+        { 
+            name: "Творческая профессия / Дизайнер", 
+            key: "creative",
+            regionInstitutions: ["КемГИК (институт культуры)", "Кузбасский колледж искусств", "Кемеровский техникум дизайна"],
+            kuzgtuDetails: {
+                specialties: "«Дизайн», «Графический дизайн», «Архитектура»",
+                exams: "Русский язык, Литература или История, Творческое испытание (рисунок, композиция)",
+                minScore: "творческий конкурс + от 140 баллов ЕГЭ (проходной комбинированный)",
+                url: "https://kuzstu.ru/abiturientam/bakalavriat-i-specialitet/"
+            }
+        }
     ];
 
-    // Функция скоринга: для каждого вопроса и выбранного ответа (0-3) добавляем вес к профессиям.
-    // Расставим логику: ответы влияют на разные профили. (примитивный эвристический метод)
+    // функция скоринга (весовая логика)
     function calculateResult(answers) {
-        // answers - массив из 13 индексов выбранных вариантов (0..3)
-        let scores = [0,0,0,0]; // engineer, manager, medic, creative
+        let scores = [0,0,0,0];
         for (let i = 0; i < answers.length; i++) {
             const ans = answers[i];
-            // Кастомное распределение по вопросам для достоверности (имитация)
-            if (i === 0) { // анализ данных vs творчество vs общение vs работа руками
-                if (ans === 0) scores[0] += 3; // engineer
-                else if (ans === 1) scores[3] += 2; // creative
-                else if (ans === 2) scores[1] += 3; // manager
-                else if (ans === 3) scores[0] += 1; // engineer (руками)
+            if (i === 0) {
+                if (ans === 0) scores[0] += 3;
+                else if (ans === 1) scores[3] += 2;
+                else if (ans === 2) scores[1] += 3;
+                else if (ans === 3) scores[0] += 1;
             }
-            else if (i === 1) { // атмосфера: кабинет, общение, мастерская, свобода
+            else if (i === 1) {
                 if (ans === 0) scores[0] += 2;
                 else if (ans === 1) scores[1] += 3;
                 else if (ans === 2) scores[0] += 2;
                 else if (ans === 3) scores[3] += 2;
             }
-            else if (i === 2) { // что привлекает: стабильность, рост, творчество, помощь
+            else if (i === 2) {
                 if (ans === 0) scores[0] += 2;
                 else if (ans === 1) scores[1] += 3;
                 else if (ans === 2) scores[3] += 3;
                 else if (ans === 3) scores[2] += 3;
             }
-            else if (i === 3) { // школьные предметы 
+            else if (i === 3) {
                 if (ans === 0) scores[0] += 3;
                 else if (ans === 1) scores[1] += 2;
                 else if (ans === 2) scores[2] += 3;
                 else if (ans === 3) scores[0] += 1;
             }
-            else if (i === 4) { // расчёты/переговоры / экология / дизайн
+            else if (i === 4) {
                 if (ans === 0) scores[0] += 2;
                 else if (ans === 1) scores[1] += 2;
                 else if (ans === 2) scores[2] += 2;
                 else if (ans === 3) scores[3] += 3;
             }
-            else if (i === 5) { // рутина
+            else if (i === 5) {
                 if (ans === 0) scores[0] += 1;
                 else if (ans === 1) scores[1] += 1;
                 else if (ans === 2) scores[3] += 2;
                 else if (ans === 3) scores[0] += 1;
             }
-            else if (i === 6) { // техника
+            else if (i === 6) {
                 if (ans === 0) scores[0] += 3;
                 else if (ans === 1) scores[3] += 1;
                 else if (ans === 2) scores[0] += 1;
                 else scores[2] += 1;
             }
-            else if (i === 7) { // иерархия/дружба/обучение/автономия
+            else if (i === 7) {
                 if (ans === 0) scores[1] += 2;
                 else if (ans === 1) scores[2] += 2;
                 else if (ans === 2) scores[0] += 1;
                 else if (ans === 3) scores[3] += 2;
             }
-            else if (i === 8) { // длительное обучение
+            else if (i === 8) {
                 if (ans === 0) { scores[0] += 1; scores[1] += 1; }
                 else if (ans === 1) scores[0] += 1;
                 else if (ans === 3) scores[3] += 1;
             }
-            else if (i === 9) { // работа с людьми
+            else if (i === 9) {
                 if (ans === 0) { scores[1] += 2; scores[2] += 2; }
                 else if (ans === 2) scores[0] += 1;
                 else if (ans === 1) scores[2] += 1;
             }
-            else if (i === 10) { // перспективная сфера
+            else if (i === 10) {
                 if (ans === 0) scores[0] += 3;
                 else if (ans === 1) scores[0] += 2;
                 else if (ans === 2) scores[2] += 3;
                 else if (ans === 3) scores[1] += 2;
             }
-            else if (i === 11) { // путешествия
+            else if (i === 11) {
                 if (ans === 0) scores[1] += 2;
                 else if (ans === 1) scores[1] += 1;
                 else if (ans === 3) scores[3] += 1;
             }
-            else if (i === 12) { // ответственность
+            else if (i === 12) {
                 if (ans === 0) scores[1] += 2;
                 else if (ans === 1) scores[0] += 1;
-                else if (ans === 2) scores[0] += 0;
                 else scores[1] += 1;
             }
         }
-        // небольшая рандомизация не нужна, просто сортируем.
         let indexed = scores.map((score, idx) => ({ idx, score }));
         indexed.sort((a,b) => b.score - a.score);
         let top = indexed[0];
         let second = indexed[1];
         let resultProfs = [PROFESSIONS[top.idx]];
-        // если второй балл составляет >= 70% от первого и не равен нулю, добавим вторую профессию
         if (second.score > 0 && (second.score / (top.score + 0.001)) >= 0.65 && top.idx !== second.idx) {
             resultProfs.push(PROFESSIONS[second.idx]);
         }
         return resultProfs;
     }
 
-    // ---------------------------------------------------------------
-    // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
-    // ---------------------------------------------------------------
     let currentQuestionIndex = 0;
-    let userAnswers = new Array(13).fill(null); // -1 значит не отвечен
-
-    // DOM элементы динамические
+    let userAnswers = new Array(13).fill(null);
     let dynamicContainer = document.getElementById('dynamicContent');
 
-    // рендер текущего вопроса или результата
+    // Модальное окно
+    const modal = document.getElementById('profModal');
+    const modalProfName = document.getElementById('modalProfName');
+    const modalDetails = document.getElementById('modalDetails');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    function openProfModal(prof) {
+        if (!prof.kuzgtuDetails) return;
+        const details = prof.kuzgtuDetails;
+        modalProfName.innerText = `📌 ${prof.name}`;
+        modalDetails.innerHTML = `
+            <p><strong>🎓 КузГТУ — направления:</strong><br> ${details.specialties}</p>
+            <p><strong>📚 Вступительные экзамены (ЕГЭ):</strong><br> ${details.exams}</p>
+            <p><strong>📊 Минимальные баллы (ориентир):</strong><br> ${details.minScore}</p>
+            <p><strong>🔗 Официальный сайт КузГТУ:</strong> <a href="${details.url}" target="_blank" rel="noopener noreferrer" style="color:#1e5a7d;">Перейти на страницу абитуриента ➡️</a></p>
+            <p><em>⚠️ Точные проходные баллы уточняйте в приёмной комиссии.</em></p>
+        `;
+        modal.style.display = 'flex';
+    }
+    function closeModal() {
+        modal.style.display = 'none';
+    }
+    closeModalBtn.addEventListener('click', closeModal);
+    window.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+
     function render() {
         const allAnswered = userAnswers.every(a => a !== null);
         if (allAnswered && currentQuestionIndex === 13) {
@@ -444,7 +544,6 @@
         } else if (currentQuestionIndex < 13) {
             renderQuestion();
         } else if (currentQuestionIndex >= 13 && !allAnswered) {
-            // подстраховка
             currentQuestionIndex = 12;
             renderQuestion();
         } else {
@@ -458,7 +557,7 @@
         let optionsHtml = '';
         qData.options.forEach((opt, idx) => {
             const isSelected = (selectedVal === idx);
-            const letter = String.fromCharCode(65+idx); // A,B,C,D
+            const letter = String.fromCharCode(65+idx);
             optionsHtml += `
                 <div class="option-item ${isSelected ? 'selected' : ''}" data-opt-index="${idx}">
                     <div class="option-letter">${letter}</div>
@@ -466,9 +565,8 @@
                 </div>
             `;
         });
-
-        const progressPercent = ((currentQuestionIndex) / 13) * 100;
-        const progressFillWidth = Math.min(100, ((currentQuestionIndex + (selectedVal !== null ? 1 : 0)) / 13) * 100);
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        const progressFillWidth = (answeredCount / 13) * 100;
         const html = `
             <div class="question-card">
                 <div class="progress-area">
@@ -486,17 +584,14 @@
             </div>
         `;
         dynamicContainer.innerHTML = html;
-
-        // добавить обработчики на варианты
         const optDivs = document.querySelectorAll('.option-item');
         optDivs.forEach(div => {
-            div.addEventListener('click', (e) => {
+            div.addEventListener('click', () => {
                 const idx = parseInt(div.dataset.optIndex);
                 userAnswers[currentQuestionIndex] = idx;
-                renderQuestion(); // перерисовка с выделением
+                renderQuestion();
             });
         });
-
         document.getElementById('prevBtn')?.addEventListener('click', () => {
             if (currentQuestionIndex > 0) {
                 currentQuestionIndex--;
@@ -512,9 +607,8 @@
                 currentQuestionIndex++;
                 render();
             } else if (currentQuestionIndex === 12) {
-                // проверка, что все ответы заполнены
                 if (userAnswers.every(a => a !== null)) {
-                    currentQuestionIndex = 13; // переходим к результатам
+                    currentQuestionIndex = 13;
                     render();
                 } else {
                     alert('Остались пропуски, пройдите все вопросы');
@@ -525,16 +619,17 @@
 
     function renderResults() {
         const finalProfessions = calculateResult(userAnswers);
-        // формируем кнопки "куда поступить"
         let profBlocksHtml = '';
         finalProfessions.forEach(prof => {
-            const placesHtml = prof.regionInstitutions.map(inst => `<li style="margin-left:1rem;">🏛️ ${inst}</li>`).join('');
+            const placesHtml = prof.regionInstitutions.map(inst => `<li style="margin-left:1rem;">🏛️ ${escapeHtml(inst)}</li>`).join('');
+            const keyClean = prof.key.replace(/\s/g,'');
             profBlocksHtml += `
-                <div class="profession-badge" style="margin-bottom:0.8rem;display:inline-block;">🔹 ${escapeHtml(prof.name)}</div>
+                <div class="profession-badge" style="margin-bottom:0.5rem;display:inline-block;">🔹 ${escapeHtml(prof.name)}</div>
                 <div class="edu-buttons" data-prof="${prof.key}">
-                    <div class="edu-link show-places" data-profname='${escapeHtml(prof.name)}'>🎓 Куда поступить (${prof.name})</div>
+                    <div class="edu-link show-places" data-profname='${escapeHtml(prof.name)}' data-profkey='${keyClean}'>🎓 Куда поступить (${escapeHtml(prof.name)})</div>
+                    <div class="edu-link show-kuzgtu-detail" data-prof-index="${finalProfessions.indexOf(prof)}" style="background:#eef4ff;">ℹ️ Подробнее о профессии (КузГТУ)</div>
                 </div>
-                <div class="place-list hidden-places" id="places-${prof.key.replace(/\s/g,'')}" style="display:none; margin-bottom:1.5rem;">
+                <div class="place-list hidden-places" id="places-${keyClean}" style="display:none; margin-bottom:1.5rem;">
                     <strong>📍 Учебные заведения Кемеровской области:</strong>
                     <ul>${placesHtml}</ul>
                 </div>
@@ -545,11 +640,11 @@
             <div class="result-card">
                 <h3>✨ Ваш результат ✨</h3>
                 <p>На основе 13 ответов вам подходит:</p>
-                <div class="professions-list">
+                <div class="professions-list" id="professionsListContainer">
                     ${profBlocksHtml}
                 </div>
                 <div style="font-size:0.9rem; background:#eef2fa; border-radius:1rem; padding:0.8rem; margin-top:0.5rem;">
-                    💡 Нажмите на кнопку "Куда поступить", чтобы увидеть колледжи и вузы Кемеровской области.
+                    💡 Нажмите «Подробнее о профессии», чтобы узнать какие предметы ЕГЭ нужны и проходные баллы в КузГТУ.
                 </div>
                 <button class="restart-btn" id="restartTestBtn">🔄 Пройти тест заново</button>
                 <div class="feedback-section">
@@ -561,19 +656,13 @@
             </div>
         `;
         dynamicContainer.innerHTML = resultsHtml;
-        // Добавляем обработчики для показа учебных заведений
+
+        // обработчики показа учебных заведений
         document.querySelectorAll('.show-places').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const profName = btn.dataset.profname;
-                // ищем актуальный div с местами, который связан с профессией
-                let targetDiv = null;
-                for (let prof of finalProfessions) {
-                    if (prof.name === profName) {
-                        const keyClean = prof.key.replace(/\s/g,'');
-                        targetDiv = document.getElementById(`places-${keyClean}`);
-                        break;
-                    }
-                }
+                const keyClean = btn.dataset.profkey;
+                const targetDiv = document.getElementById(`places-${keyClean}`);
                 if (targetDiv) {
                     if (targetDiv.style.display === 'none' || !targetDiv.style.display) {
                         targetDiv.style.display = 'block';
@@ -585,6 +674,19 @@
                 }
             });
         });
+
+        // обработчики для кнопок "Подробнее о профессии (КузГТУ)"
+        document.querySelectorAll('.show-kuzgtu-detail').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const profIndex = parseInt(btn.dataset.profIndex);
+                if (!isNaN(profIndex) && finalProfessions[profIndex]) {
+                    openProfModal(finalProfessions[profIndex]);
+                } else {
+                    alert("Информация о специальности временно недоступна");
+                }
+            });
+        });
+
         document.getElementById('restartTestBtn')?.addEventListener('click', () => {
             resetTest();
             render();
@@ -603,12 +705,9 @@
             if (m === '<') return '&lt;';
             if (m === '>') return '&gt;';
             return m;
-        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
-            return c;
         });
     }
 
-    // инициализация
     resetTest();
     render();
 </script>
